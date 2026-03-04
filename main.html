@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Capital City</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <a class="active" href="main.html">Персонаж</a>
+    <a href="#" onclick="return nav('inv')">Инвентарь</a>
+    <a href="#" onclick="return nav('magic')">Магия</a>
+    <a href="#" onclick="return nav('forum')">Форум</a>
+    <a href="fight.html">Поединки</a>
+    <a href="#" onclick="return nav('exit')">Выход</a>
+  </div>
+
+  <div class="layout">
+    <!-- left icon strip -->
+    <div class="sidebar">
+      <a href="#" onclick="return nav('pers')"><img src="assets/ico_person.png" width="16" height="16" alt="">Перс.</a>
+      <a href="#" onclick="return nav('inv')"><img src="assets/ico_inv.png" width="16" height="16" alt="">Инв.</a>
+      <a href="#" onclick="return nav('magic')"><img src="assets/ico_magic.png" width="16" height="16" alt="">Маг.</a>
+      <a href="#" onclick="return nav('battle')"><img src="assets/ico_battle.png" width="16" height="16" alt="">Бои</a>
+      <a href="#" onclick="return nav('city')"><img src="assets/ico_city.png" width="16" height="16" alt="">Гор.</a>
+      <a href="#" onclick="return nav('forum')"><img src="assets/ico_forum.png" width="16" height="16" alt="">Фор.</a>
+    </div>
+
+    <!-- main window -->
+    <div class="win">
+      <div class="pad">
+        <table class="table">
+          <tr><th colspan="2">Capital City</th></tr>
+          <tr>
+            <td style="width:62%">
+              <div><b>Новости:</b></div>
+              <div class="hr"></div>
+              <div>— Добро пожаловать в город.</div>
+              <div>— В бойцовской идёт набор новичков.</div>
+              <div class="hr"></div>
+              <div class="small">Подсказка: интерфейс здесь сделан максимально «серым/табличным», как на ранних скриншотах. citeturn0image6turn0image2</div>
+            </td>
+            <td>
+              <div><b>Переходы:</b></div>
+              <div class="hr"></div>
+              <div><a href="#" onclick="return openBlock('arena')">Поединки</a></div>
+              <div><a href="#" onclick="return openBlock('shop')">Магазин</a></div>
+              <div><a href="#" onclick="return openBlock('mail')">Почта</a></div>
+              <div class="hr"></div>
+              <button class="btn" onclick="sayToChat('Кто на бой?')">Сказать в чат</button>
+            </td>
+          </tr>
+        </table>
+
+        <div class="hr"></div>
+
+        <div id="arena" class="box" style="display:none; padding:6px;">
+          <b>Поединки</b>
+          <div class="hr"></div>
+          <div>Очередь: Новичок_21, Старый_Плащ</div>
+          <div style="margin-top:6px;">
+            <button class="btn" onclick="location.href='fight.html'">Войти в бой</button>
+          </div>
+        </div>
+
+        <div id="shop" class="box" style="display:none; padding:6px;">
+          <b>Магазин</b>
+          <div class="hr"></div>
+          <table class="table">
+            <tr><th>Товар</th><th style="width:90px;">Цена</th><th style="width:90px;"></th></tr>
+            <tr><td>Кинжал</td><td>3.00</td><td><button class="btn" onclick="buy('Кинжал', 3)">Купить</button></td></tr>
+            <tr><td>Щит</td><td>5.00</td><td><button class="btn" onclick="buy('Щит', 5)">Купить</button></td></tr>
+            <tr><td>Эликсир</td><td>2.00</td><td><button class="btn" onclick="buy('Эликсир', 2)">Купить</button></td></tr>
+          </table>
+          <div class="small muted" id="shopMsg"></div>
+        </div>
+
+        <div id="mail" class="box" style="display:none; padding:6px;">
+          <b>Почта</b>
+          <div class="hr"></div>
+          <div class="small">Нет новых писем.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- right list -->
+    <div class="win">
+      <div class="pad">
+        <div class="small muted">Игроки онлайн</div>
+        <div class="hr"></div>
+        <div class="userList">
+          <div>Новичок_21 [1]</div>
+          <div>Старый_Плащ [2]</div>
+          <div>Gorago [7]</div>
+          <div>Phantom [5]</div>
+          <div>TORNADO [4]</div>
+          <div>…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function sayToChat(text){
+      try { parent.frames['chat'].postMessage({type:'say', nick:'Слава', text}, '*'); } catch(e){}
+    }
+    function openBlock(id){
+      ['arena','shop','mail'].forEach(x=>{
+        document.getElementById(x).style.display = (x===id ? 'block' : 'none');
+      });
+      return false;
+    }
+    function buy(item, price){
+      document.getElementById('shopMsg').textContent = 'Куплено: ' + item + ' (' + price.toFixed(2) + ')';
+      sayToChat('Куплено: ' + item);
+      return false;
+    }
+    function nav(which){
+      if(which==='exit'){
+        sayToChat('Вышел из игры (демо).');
+        alert('Демо: выхода нет 🙂');
+      } else if(which==='battle'){
+        location.href='fight.html';
+      } else if(which==='city'){
+        location.href='main.html';
+      } else {
+        alert('Демо: раздел "'+which+'" пока заглушка.');
+      }
+      return false;
+    }
+  </script>
+</body>
+</html>

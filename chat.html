@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Чат</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <a class="active" href="#">Чат</a>
+    <span class="small muted">Общий</span>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1fr 220px; gap:6px; padding:6px;">
+    <div class="win">
+      <div class="pad">
+        <div class="chatLog" id="log"></div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <input class="input" id="msg" placeholder="Сообщение..." />
+          <button class="btn" id="send">Ок</button>
+          <button class="btn" id="clear">X</button>
+        </div>
+        <div class="small muted" style="margin-top:4px;">
+          В оригинале чат был встроен в интерфейс и выглядел примерно так: лог + список игроков. citeturn0image6
+        </div>
+      </div>
+    </div>
+
+    <div class="win">
+      <div class="pad">
+        <div class="small muted">Сейчас в комнате</div>
+        <div class="hr"></div>
+        <div class="userList" id="users">
+          <div>Новичок_21 [1]</div>
+          <div>Старый_Плащ [2]</div>
+          <div>Gorago [7]</div>
+          <div>…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const log = document.getElementById('log');
+    const msg = document.getElementById('msg');
+
+    function pad(n){ return (n<10?'0':'')+n; }
+    function timeNow(){
+      const d = new Date();
+      return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+    }
+    function esc(t){ return (t||'').replace(/[<>&]/g, s => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[s])); }
+    function addLine(html){
+      const div = document.createElement('div');
+      div.className = 'chatLine';
+      div.innerHTML = html;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+    function say(nick, text){
+      addLine('<span class="time">['+timeNow()+']</span> <span class="nick">'+esc(nick)+':</span> '+esc(text));
+    }
+    function system(text){
+      addLine('<span class="time">['+timeNow()+']</span> <span class="sys">'+esc(text)+'</span>');
+    }
+
+    document.getElementById('send').onclick = () => {
+      const t = msg.value.trim();
+      if(!t) return;
+      say('Слава', t);
+      msg.value = '';
+    };
+    msg.addEventListener('keydown', (e)=>{ if(e.key==='Enter') document.getElementById('send').click(); });
+
+    document.getElementById('clear').onclick = () => { log.innerHTML=''; system('Чат очищен.'); };
+
+    window.addEventListener('message', (ev) => {
+      const data = ev.data || {};
+      if(data.type === 'say') say(data.nick || 'Слава', data.text || '');
+      if(data.type === 'system') system(data.text || '');
+    });
+
+    system('Добро пожаловать.');
+    say('Новичок_21', 'Кто на бой?');
+  </script>
+</body>
+</html>

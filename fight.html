@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Поединок</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <a href="main.html">Персонаж</a>
+    <a class="active" href="fight.html">Поединки</a>
+  </div>
+
+  <div class="win">
+    <div class="pad">
+      <table class="table">
+        <tr><th colspan="2" style="text-align:center;">Поединок</th></tr>
+        <tr>
+          <td style="width:50%">
+            <b>Атака</b>
+            <div class="hr"></div>
+            <div><label><input type="radio" name="hit" value="голову" checked> удар в голову</label></div>
+            <div><label><input type="radio" name="hit" value="корпус"> удар в корпус</label></div>
+            <div><label><input type="radio" name="hit" value="пояс"> удар в пояс(жив)</label></div>
+            <div><label><input type="radio" name="hit" value="ноги"> удар по ногам</label></div>
+          </td>
+          <td>
+            <b>Защита</b>
+            <div class="hr"></div>
+            <div><label><input type="radio" name="block" value="голову" checked> блок головы и корпус</label></div>
+            <div><label><input type="radio" name="block" value="корпус"> блок корпуса и пояс</label></div>
+            <div><label><input type="radio" name="block" value="пояс"> блок пояса и ног</label></div>
+            <div><label><input type="radio" name="block" value="ноги"> блок головы и ног</label></div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="hr"></div>
+
+      <table class="table">
+        <tr>
+          <th style="width:50%">Слава [1] — HP: <span id="hpYou">30</span></th>
+          <th>Новичок_21 [1] — HP: <span id="hpEnemy">30</span></th>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <div id="log" class="box" style="height:calc(100vh - 260px); overflow:auto; padding:6px;"></div>
+          </td>
+        </tr>
+      </table>
+
+      <div style="margin-top:6px;">
+        <button class="btn" id="turn">Ок</button>
+        <button class="btn" onclick="location.href='main.html'">Возврат</button>
+        <span class="small muted" style="margin-left:8px;">(демо — локальная логика)</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const log = document.getElementById('log');
+    const hpYouEl = document.getElementById('hpYou');
+    const hpEnemyEl = document.getElementById('hpEnemy');
+    const btn = document.getElementById('turn');
+
+    let hpYou=30, hpEnemy=30, t=1;
+    const hitParts = ["голову","корпус","пояс","ноги"];
+    const blockSets = ["голову","корпус","пояс","ноги"];
+
+    function add(line){
+      const d=document.createElement('div');
+      d.textContent=line;
+      log.appendChild(d);
+      log.scrollTop=log.scrollHeight;
+    }
+    function valRadio(name){
+      const el=[...document.querySelectorAll('input[name="'+name+'"]')].find(x=>x.checked);
+      return el ? el.value : '';
+    }
+    function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
+    function chat(text){
+      try { parent.frames['chat'].postMessage({type:'say', nick:'Слава', text}, '*'); } catch(e){}
+    }
+
+    add("Вы вошли в поединок.");
+    chat("Вошёл в поединок.");
+
+    btn.onclick = () => {
+      if(btn.disabled) return;
+
+      const hit = valRadio('hit');
+      const block = valRadio('block');
+      const eHit = rnd(hitParts);
+      const eBlock = rnd(blockSets);
+
+      add("------ Ход " + t + " ------");
+
+      // simplified rule: if same, block works
+      if(hit === eBlock){
+        add("Вы ударили в " + hit + " — противник поставил блок.");
+      } else {
+        const dmg = 2 + Math.floor(Math.random()*6);
+        hpEnemy = Math.max(0, hpEnemy - dmg);
+        add("Вы ударили в " + hit + " и нанесли " + dmg + " урона.");
+      }
+
+      if(eHit === block){
+        add("Противник ударил в " + eHit + " — вы заблокировали.");
+      } else {
+        const dmg = 2 + Math.floor(Math.random()*6);
+        hpYou = Math.max(0, hpYou - dmg);
+        add("Противник ударил в " + eHit + " и нанёс " + dmg + " урона.");
+      }
+
+      hpYouEl.textContent = hpYou;
+      hpEnemyEl.textContent = hpEnemy;
+      try{ parent.frames['menu'].document.getElementById('hp').textContent = String(hpYou); }catch(e){}
+
+      if(hpYou<=0 || hpEnemy<=0){
+        btn.disabled=true;
+        if(hpEnemy<=0){ add("Победа!"); chat("Победа!"); }
+        else { add("Поражение..."); chat("Поражение..."); }
+      }
+
+      t++;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Меню</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <a class="active" href="main.html" target="main">Capital City</a>
+    <a href="fight.html" target="main">Поединки</a>
+  </div>
+
+  <div class="win">
+    <div class="pad">
+      <div class="small muted">Персонаж</div>
+      <div class="hr"></div>
+
+      <table class="table">
+        <tr><td>Уровень</td><td><b>1</b></td></tr>
+        <tr><td>HP</td><td><b id="hp">30</b> / 30</td></tr>
+        <tr><td>Золото</td><td><b id="gold">12.00</b></td></tr>
+      </table>
+
+      <div class="hr"></div>
+      <button class="btn" onclick="parent.frames['main'].location.href='fight.html'">В бой</button>
+      <button class="btn" onclick="parent.frames['main'].location.href='main.html'">В город</button>
+
+      <div class="hr"></div>
+      <div class="small">
+        Стилизовано под ранние скриншоты интерфейса Combats (в духе IE/Win98). citeturn0image6turn0image2
+      </div>
+    </div>
+  </div>
+
+  <script>
+    setInterval(() => {
+      const goldEl = document.getElementById('gold');
+      let g = parseFloat(goldEl.textContent);
+      if(Math.random() < 0.05){ g += 0.10; goldEl.textContent = g.toFixed(2); }
+    }, 1400);
+  </script>
+</body>
+</html>
